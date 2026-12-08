@@ -1,0 +1,41 @@
+/* Player styles. Also inlined into downloaded standalone pages. */
+.gog-player { max-width: 720px; margin: 0 auto; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.gog-stage { position: relative; aspect-ratio: 16 / 10; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; color: #1d1a2e; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.gog-props { position: absolute; top: 12%; left: 0; right: 0; display: flex; justify-content: center; gap: 1.2rem; font-size: clamp(2.5rem, 9vw, 5rem); }
+.gog-prop { display: inline-block; animation: gog-pop .6s ease-out both, gog-bob 2.4s ease-in-out .6s infinite; }
+.gog-caption { margin: 1rem; padding: .8rem 1rem; background: rgba(255,255,255,.9); border-radius: 12px; }
+.gog-heading { margin: 0 0 .3rem; font-size: clamp(1.1rem, 3.5vw, 1.6rem); }
+.gog-text { margin: 0; font-size: clamp(1rem, 3vw, 1.25rem); line-height: 1.4; }
+.gog-finale { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1.5rem; text-align: center; }
+.gog-finale-btn { font-size: clamp(1.1rem, 4vw, 1.6rem); padding: .9rem 1.6rem; border-radius: 999px; border: 0; background: #ff5d8f; color: #fff; font-weight: 700; cursor: pointer; box-shadow: 0 6px 0 #c23b67; }
+.gog-finale-btn:focus-visible, .gog-ctl:focus-visible { outline: 3px solid #1d1a2e; outline-offset: 3px; }
+.gog-message { max-width: 32rem; font-size: clamp(1.1rem, 3.6vw, 1.5rem); background: rgba(255,255,255,.92); padding: 1rem 1.2rem; border-radius: 14px; margin: 0; }
+.gog-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.gog-bit { position: absolute; top: -10%; font-size: 1.6rem; animation: gog-fall 3s linear forwards; }
+.gog-controls { display: flex; gap: .5rem; align-items: center; margin-top: .7rem; flex-wrap: wrap; }
+.gog-ctl { padding: .5rem .9rem; border-radius: 10px; border: 1px solid #b9b3d6; background: #fff; font: inherit; cursor: pointer; }
+.gog-ctl:disabled { opacity: .45; cursor: default; }
+.gog-progress { margin-left: auto; color: #5b5675; font-size: .9rem; }
+.gog-enter .gog-caption { animation: gog-rise .5s ease-out both; }
+.gog-reduced .gog-prop, .gog-reduced .gog-caption, .gog-reduced .gog-bit { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .gog-prop, .gog-caption, .gog-bit { animation: none !important; } }
+@keyframes gog-pop { from { transform: scale(0) rotate(-20deg); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes gog-bob { 50% { transform: translateY(-8px); } }
+@keyframes gog-rise { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gog-fall { to { transform: translateY(120vh) rotate(540deg); } }
+.scenery-cozy-home { background: linear-gradient(#ffe7c2, #f4b183 70%, #a0613b 70%); }
+.scenery-park { background: linear-gradient(#bfe6ff, #dff3ff 60%, #7cc36b 60%); }
+.scenery-stage { background: radial-gradient(circle at 50% 20%, #fff3a8, #b2224a 55%, #4a0f24); }
+.scenery-office { background: linear-gradient(#e8eef5, #cfd9e6 65%, #8a97a8 65%); }
+.scenery-beach { background: linear-gradient(#8fd3ff, #c9eeff 55%, #3fa7d6 55%, #3fa7d6 68%, #f6dea0 68%); }
+.scenery-city { background: linear-gradient(#ffcf9e, #ff9a8b 55%, #4b4e6d 55%); }
+.scenery-night-sky { background: radial-gradient(circle at 80% 20%, #fdf6c3 0 4%, transparent 5%), linear-gradient(#0d1b3d, #2b2f77); color: #1d1a2e; }
+.scenery-space { background: radial-gradient(circle at 30% 30%, #6a4bc4, #140b33 70%); }
+.scenery-kitchen { background: linear-gradient(#fff6e0, #ffe2b0 62%, #d98c4a 62%); }
+.scenery-classroom { background: linear-gradient(#f1f7e8, #e1eccf 30%, #2f5d3a 30%, #2f5d3a 60%, #c9a26b 60%); }
+.scenery-mountains { background: linear-gradient(160deg, #d6ecff 40%, #7b8fb2 40%, #5d6f91 70%, #e8f1ff 70%); }
+.scenery-party { background: radial-gradient(circle at 20% 30%, #ffd166 0 8%, transparent 9%), radial-gradient(circle at 80% 25%, #06d6a0 0 7%, transparent 8%), linear-gradient(#ffb3c6, #cdb4ff); }
+.scenery-garden { background: linear-gradient(#e0f7ff, #c8f0d0 58%, #59a85b 58%); }
+.scenery-ocean { background: linear-gradient(#a9e2ff, #57b8e8 50%, #1e6fa8); }
+.scenery-forest { background: linear-gradient(#cfeccc, #6fae6a 55%, #2f5e33); }
+.scenery-road-trip { background: linear-gradient(#ffe3a3, #ffc27a 55%, #565a66 55%, #565a66 75%, #8dbf6a 75%); }

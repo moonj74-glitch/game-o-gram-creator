@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game O'Gram Creator</title>
+  <meta name="description" content="Make a tiny animated story for someone's big day.">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/player.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the creator</a>
+  <header class="top">
+    <h1>Game O'Gram Creator</h1>
+    <p class="tag">Make a tiny animated story for someone's big day.</p>
+    <p id="mode-note" class="mode-note" hidden></p>
+  </header>
+
+  <main id="main">
+    <div id="resume" class="banner" hidden>
+      <p id="resume-text">You have a saved draft.</p>
+      <button type="button" id="resume-yes" class="primary">Pick up where I left off</button>
+      <button type="button" id="resume-no">Start fresh</button>
+    </div>
+    <div id="notice" class="banner" role="status" hidden>
+      <p id="notice-text"></p>
+      <button type="button" id="notice-undo" hidden>Undo</button>
+      <button type="button" id="notice-close">Dismiss</button>
+    </div>
+
+    <ol class="steps" id="steps" aria-label="Steps">
+      <li data-for="occasion">Occasion</li>
+      <li data-for="details">Details</li>
+      <li data-for="story">Story</li>
+      <li data-for="edit">Edit</li>
+      <li data-for="preview">Preview</li>
+    </ol>
+
+    <section data-step="occasion" aria-labelledby="h-occasion">
+      <h2 id="h-occasion" tabindex="-1">What's the occasion?</h2>
+      <fieldset>
+        <legend class="sr-only">Occasion</legend>
+        <div class="grid" id="occasions"></div>
+      </fieldset>
+      <p class="field-error" id="err-occasion"></p>
+      <fieldset>
+        <legend>What feel should it have?</legend>
+        <div class="row" id="tones"></div>
+      </fieldset>
+      <div class="nav">
+        <button type="button" class="primary" data-go="details">Next: the details</button>
+      </div>
+    </section>
+
+    <section data-step="details" aria-labelledby="h-details" hidden>
+      <h2 id="h-details" tabindex="-1">Tell us about them</h2>
+      <p class="hint">Use a first name or a nickname. Please don't include addresses, phone numbers, web links or private information.</p>
+      <label>Who is it for? <input id="f-recipientName" autocomplete="off" maxlength="40"></label>
+      <p class="field-error" id="err-recipientName"></p>
+      <label>Who is it from? (optional) <input id="f-fromName" autocomplete="off" maxlength="40"></label>
+      <p class="field-error" id="err-fromName"></p>
+      <label>How do you know them? (optional) <input id="f-relationship" autocomplete="off" maxlength="60" placeholder="best friend, coworker, grandpa"></label>
+      <p class="field-error" id="err-relationship"></p>
+      <fieldset>
+        <legend>Memories, inside jokes or fun facts (1 to 5)</legend>
+        <ol id="moments" class="moments"></ol>
+        <button type="button" id="add-moment">Add another</button>
+      </fieldset>
+      <p class="field-error" id="err-moments"></p>
+      <label>Anything else? (optional) <textarea id="f-extra" maxlength="300" rows="2"></textarea></label>
+      <p class="field-error" id="err-extra"></p>
+      <label>How many scenes?
+        <select id="f-sceneCount"></select>
+      </label>
+      <p class="field-error" id="err-links"></p>
+      <div class="nav">
+        <button type="button" data-go="occasion">Back</button>
+        <button type="button" class="primary" data-go="story">Next: the story</button>
+      </div>
+    </section>
+
+    <section data-step="story" aria-labelledby="h-story" hidden>
+      <h2 id="h-story" tabindex="-1">Write the story</h2>
+      <p id="story-summary" class="hint"></p>
+      <div class="row">
+        <button type="button" class="primary" id="generate">Write my story</button>
+        <button type="button" id="self-write">I'll write it myself</button>
+      </div>
+      <p id="story-status" class="status" role="status" aria-live="polite"></p>
+      <div id="story-error" class="error-box" role="alert" hidden>
+        <p id="story-error-text"></p>
+        <button type="button" id="retry">Try again</button>
+        <button type="button" id="fallback">Write it myself instead</button>
+      </div>
+      <div class="nav">
+        <button type="button" data-go="details">Back</button>
+        <button type="button" id="to-edit" data-go="edit" hidden>Keep my current story</button>
+      </div>
+    </section>
+
+    <section data-step="edit" aria-labelledby="h-edit" hidden>
+      <h2 id="h-edit" tabindex="-1">Make it yours</h2>
+      <label>Title <input id="e-title" maxlength="80"></label>
+      <ol id="scenes" class="scenes"></ol>
+      <button type="button" id="add-scene">Add a scene</button>
+      <fieldset>
+        <legend>The big finish</legend>
+        <label>Button label <input id="e-button" maxlength="40"></label>
+        <label>Closing message <textarea id="e-message" maxlength="400" rows="3"></textarea></label>
+      </fieldset>
+      <p class="field-error" id="err-edit"></p>
+      <div class="nav">
+        <button type="button" data-go="story">Back</button>
+        <button type="button" class="primary" data-go="preview">Preview</button>
+      </div>
+    </section>
+
+    <section data-step="preview" aria-labelledby="h-preview" hidden>
+      <h2 id="h-preview" tabindex="-1">Preview</h2>
+      <div id="player"></div>
+      <div class="nav">
+        <button type="button" data-go="edit">Edit more</button>
+        <button type="button" class="primary" id="download">Download to share</button>
+      </div>
+      <p class="hint">The download is a single file that plays in any browser. Send it however you like.</p>
+    </section>
+  </main>
+
+  <footer class="bottom">
+    <div class="row">
+      <button type="button" id="demo">See an example</button>
+      <button type="button" id="save-file">Save draft to a file</button>
+      <label class="file-btn">Open a draft file <input type="file" id="open-file" accept=".json,application/json"></label>
+      <button type="button" id="start-over">Start over</button>
+    </div>
+    <p class="privacy">Your draft is saved only in this browser. When you ask for a story, your details are sent to our server to write it and are not kept there.</p>
+  </footer>
+</body>
+</html>
