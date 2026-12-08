@@ -50,3 +50,5 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .steps li[aria-current="step"] { background: var(--accent); color: #fff; font-weight: 700; }
 .privacy { color: var(--muted); font-size: .9rem; }
 @media (max-width: 520px) { .nav { gap: .4rem; } .nav button { flex: 1 1 100%; } }
+a { color: var(--accent-dark); }
+form { margin: 0; }

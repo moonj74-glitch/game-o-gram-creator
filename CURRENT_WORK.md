@@ -2,7 +2,10 @@
 
 **Branch:** `claude/game-o-gram-creator-dec8` (not merged, not deployed)
 **Build:** 0.1.0, code at commit `0a7cba2`
-**Owner decision pending:** hosting and AI budget (see `docs/HOSTING.md`)
+**Owner decision (Dec 8):** approved a free practice-writer playtest first, then
+Claude Haiku 5.5 capped at $1 a day and $10 a month. Hosting: Render free plan
+for the playtest (`render.yaml`). Waiting on the owner to create the Render
+service (accounts are his to open).
 
 ## Done (Dec 8, 2026)
 
@@ -23,6 +26,15 @@
   required guards; input checks; per-visitor limits; concurrency cap;
   daily and monthly spending caps with a ledger file; timeouts; strict
   security headers; no content or address logging.
+
+## Added after approval (Dec 8)
+
+- Private playtest gate: a shared code (`PLAYTEST_CODE`), 30-day pass
+  cookie, guessing limits, noindex.
+- Privacy page (`/privacy.html`), linked from the creator and the code page.
+- `render.yaml` for a free Render playtest with the practice writer.
+- The proxy address is now taken from the right of X-Forwarded-For.
+- 9 more tests: 83 of 83 pass with jsdom.
 
 ## Tests at 0a7cba2
 
@@ -51,7 +63,9 @@ privacy scan, and a full jsdom walk-through of the page.
 
 ## Next
 
-1. Owner approves hosting and budget, or asks for changes.
-2. Owner's own playtest on a laptop and a phone: `npm start`, open the link.
-3. Then: host the simulated writer for a private playtest, add Turnstile,
-   write the privacy page, and only then connect the approved AI.
+1. Owner creates the Render service from `render.yaml` (steps in `docs/HOSTING.md`).
+2. Check the playtest site works on a laptop and a phone, and check which
+   X-Forwarded-For entry Render adds.
+3. After the playtest: Turnstile, default limits, the owner creates the AI
+   key and sets the provider console limit, then Haiku 5.5 goes live with
+   the $1 a day and $10 a month caps.

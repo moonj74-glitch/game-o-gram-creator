@@ -29,6 +29,9 @@ The browser walk-through tests use jsdom, which isn't a dependency. To run them:
 npm install --no-save jsdom && npm test
 ```
 
+Set `PLAYTEST_CODE=some-long-code` to require a code before anyone can use it.
+The private playtest setup for Render is in `render.yaml` and `docs/HOSTING.md`.
+
 Try failure modes on purpose with `MOCK_MODE=fail`, `flaky`, `slow`,
 `malformed`, `bad-shape` or `decline`.
 

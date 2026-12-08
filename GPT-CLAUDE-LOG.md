@@ -2,6 +2,17 @@
 
 Newest first. Each entry: who, when, branch and commit, what changed, tests, next.
 
+## 2026-12-08 (later), Claude (cloud), branch `claude/game-o-gram-creator-dec8`
+
+- **Jason approved** the plan in GOG PLAN v1: free practice-writer playtest
+  first, then Claude Haiku 5.5 capped at $1 a day and $10 a month.
+- **Added:** private playtest code gate, privacy page, robots.txt,
+  `render.yaml` for a free Render playtest, proxy address fix, docs.
+- **Tests:** `node --test "tests/*.test.js"` with jsdom 31.0.1, Node 22.23.5:
+  83 pass, 0 fail, 0 skipped.
+- **Not done, on purpose:** no account, key or deploy. Jason creates the
+  Render service himself (steps in `docs/HOSTING.md`). No merge.
+
 ## 2026-12-08, Claude (cloud), branch `claude/game-o-gram-creator-dec8`
 
 - **From:** GPT's "Six Projects to Finish for Public Playtesting", item 6,

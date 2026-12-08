@@ -81,6 +81,27 @@ short at go-live, lower the effort setting before raising the token caps.
 - **Also set a hard spending limit in the AI provider's own console.** The
   app's cap is the first fence; the provider's limit is the second.
 
+## Approved plan (Dec 8, 2026)
+
+The owner approved: a free practice-writer playtest first, then Claude Haiku
+5.5 with caps of $1 a day and $10 a month.
+
+The playtest runs on Render's free plan from `render.yaml`: practice writer
+only, no AI key, a playtest code required, generous limits. It sleeps after
+15 idle minutes, so the first visit after a quiet spell takes a little while.
+
+To put it online, the owner (account holders only) does this once:
+
+1. Sign in to render.com with GitHub and let Render see the
+   `game-o-gram-creator` repo.
+2. New, then Blueprint, pick the repo and the branch
+   `claude/game-o-gram-creator-dec8`, and type a playtest code (8+ characters)
+   when Render asks for `PLAYTEST_CODE`.
+3. Create. Render shows the web address. Send testers the address and the code.
+
+Deploys are manual (`autoDeploy: false`), so later pushes don't reach testers
+until someone presses Deploy.
+
 ## Suggested path
 
 1. **Private playtest, $0 AI:** run the simulated writer on a host for a

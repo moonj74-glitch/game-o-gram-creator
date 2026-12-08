@@ -84,10 +84,13 @@ export function readJsonBody(req, limit) {
 }
 
 // The visitor's address, used only to build a rotating hashed key for rate limits.
-export function clientAddress(req, trustProxy) {
+// Behind a proxy, the trustworthy entry is the one the proxy added, counted
+// from the right; anything further left could have been typed by the visitor.
+export function clientAddress(req, trustProxy, hops = 1) {
   if (trustProxy) {
-    const xff = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-    if (xff) return xff;
+    const list = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean);
+    const pick = list[list.length - hops];
+    if (pick) return pick;
   }
   return req.socket.remoteAddress || 'unknown';
 }

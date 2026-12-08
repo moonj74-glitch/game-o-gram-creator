@@ -34,10 +34,24 @@
   spending caps.
 - Request and header timeouts on the server.
 
+## Private playtest gate
+
+- With `PLAYTEST_CODE` set, every page except the code page, its stylesheet,
+  the privacy page, robots.txt and the health check sends visitors to the
+  code page, and the API answers 401.
+- The right code sets a 30-day HttpOnly, SameSite=Lax cookie (Secure when
+  `HSTS=1`) holding an HMAC of the code, never the code. Changing the code
+  locks everyone out.
+- Five wrong tries per visitor per 15 minutes, then a wait. The code is
+  compared in constant time. Pages say noindex, and robots.txt disallows all.
+
 ## Known gaps before a wide launch
 
 - No bot check yet (Cloudflare Turnstile is the suggested free option).
 - Limits are per instance and in memory: run one instance.
-- `TRUST_PROXY=1` must only be set behind a proxy that overwrites
-  X-Forwarded-For, or visitors could dodge the limits.
+- `TRUST_PROXY=1` must only be set behind a proxy. The app takes the address
+  the proxy added, counted from the right (`TRUST_PROXY_HOPS`, default 1).
+  On Render this hasn't been checked yet. If it's wrong, every visitor could
+  share one limit, so check it before connecting a paid AI. The playtest
+  settings use generous limits because the practice writer is free.
 - No content moderation beyond the AI's own refusal and the form rules.

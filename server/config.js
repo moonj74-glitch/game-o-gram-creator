@@ -17,6 +17,10 @@ export function loadConfig(env = process.env) {
     port: num(env.PORT, 8787),
     host: env.HOST || '127.0.0.1',
     trustProxy: env.TRUST_PROXY === '1',
+    // How many proxies sit in front of the app and add to X-Forwarded-For.
+    proxyHops: num(env.TRUST_PROXY_HOPS, 1),
+    // Private playtest: a shared code visitors enter once. Empty = open site.
+    playtestCode: env.PLAYTEST_CODE || '',
     allowedOrigins: (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean),
     hsts: env.HSTS === '1',
     bodyLimitBytes: num(env.BODY_LIMIT_BYTES, 8192),
@@ -58,6 +62,8 @@ export function loadConfig(env = process.env) {
 export function checkConfig(cfg) {
   const problems = [];
   const { ai, limits } = cfg;
+  if (cfg.playtestCode && cfg.playtestCode.trim().length < 8) problems.push('PLAYTEST_CODE must be at least 8 characters.');
+  if (!Number.isInteger(cfg.proxyHops) || cfg.proxyHops < 1) problems.push('TRUST_PROXY_HOPS must be a whole number, 1 or more.');
   if (!['mock', 'anthropic'].includes(ai.provider)) problems.push(`Unknown AI_PROVIDER "${ai.provider}". Use mock or anthropic.`);
   for (const [k, v] of Object.entries({ ...limits, port: cfg.port, bodyLimitBytes: cfg.bodyLimitBytes })) {
     if (k === 'budgetFile') continue;

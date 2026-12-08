@@ -18,6 +18,7 @@ import { loadConfig, checkConfig, publicSettings } from './config.js';
 import { createRateLimiter, createClientKeyer, HOUR, DAY } from './limits/rate-limit.js';
 import { createBudget } from './limits/budget.js';
 import { createProvider, createAiService, AiError } from './ai/adapter.js';
+import { createAccessGate, readFormBody } from './access.js';
 import { securityHeaders, sendJson, sendError, readJsonBody, clientAddress } from './http-util.js';
 import { validateDetails, normalizeScene, cleanText, REWRITE_STYLES, LIMITS } from '../public/lib/rules.js';
 
@@ -55,6 +56,8 @@ export async function createApp(cfg, deps = {}) {
   const ai = createAiService({ provider, aiCfg: cfg.ai, budget });
   const log = deps.log || ((line) => console.log(line));
   const publicDir = deps.publicDir || PUBLIC_DIR;
+  const gate = createAccessGate({ code: cfg.playtestCode, secureCookie: cfg.hsts });
+  const accessRules = [{ name: 'access', windowMs: 15 * 60 * 1000, max: 5 }];
 
   const storyRules = [
     { name: 'burst', windowMs: 60 * 1000, max: cfg.limits.burstPerMinute },
@@ -87,7 +90,7 @@ export async function createApp(cfg, deps = {}) {
     } catch (e) {
       return sendError(res, e.status || 400, e.code || 'bad_request', 'That request could not be read.');
     }
-    const key = keyer(clientAddress(req, cfg.trustProxy));
+    const key = keyer(clientAddress(req, cfg.trustProxy, cfg.proxyHops));
     const taken = limiter.take(key, rules);
     if (!taken.ok) {
       return sendError(res, 429, 'rate_limited', 'You have made a lot of stories. Take a breather and try again later.', { 'Retry-After': String(taken.retryAfterSec) });
@@ -127,6 +130,21 @@ export async function createApp(cfg, deps = {}) {
     if (!REWRITE_STYLES.some((x) => x.id === b.style)) return { invalid: { style: 'Pick a rewrite style.' } };
     const title = cleanText(b.title, LIMITS.titleMax);
     return { scene: await ai.rewriteScene(v.value, title, s, b.style) };
+  }
+
+  // POST /access: check the playtest code, set the pass cookie, go home.
+  async function handleAccess(req, res) {
+    const back = (where, extra = {}) => { res.writeHead(303, { Location: where, 'Cache-Control': 'no-store', ...extra }); res.end(); };
+    if (!gate.enabled) return back('/');
+    if (!originAllowed(req)) return sendError(res, 403, 'bad_origin', 'Requests must come from this site.');
+    let form;
+    try { form = await readFormBody(req); } catch (e) { return sendError(res, e.status || 400, 'bad_request', 'That request could not be read.'); }
+    const key = keyer(clientAddress(req, cfg.trustProxy, cfg.proxyHops));
+    const taken = limiter.take(key, accessRules);
+    if (!taken.ok) return back('/access.html?wait=1');
+    if (!gate.codeMatches(form.get('code'))) return back('/access.html?wrong=1');
+    limiter.refund(key, ['access']);
+    return back('/', { 'Set-Cookie': gate.passCookie() });
   }
 
   async function serveStatic(req, res, pathname) {
@@ -170,7 +188,14 @@ export async function createApp(cfg, deps = {}) {
       return;
     }
     try {
-      if (pathname.startsWith('/api/')) {
+      if (gate.enabled) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      if (!gate.isOpen(req.method, pathname) && !gate.hasPass(req)) {
+        if (pathname.startsWith('/api/')) sendError(res, 401, 'playtest_locked', 'Enter the playtest code first.');
+        else { res.writeHead(303, { Location: '/access.html', 'Cache-Control': 'no-store' }); res.end(); }
+        return;
+      }
+      if (pathname === '/access' && req.method === 'POST') await handleAccess(req, res);
+      else if (pathname.startsWith('/api/')) {
         if (pathname === '/api/health' && req.method === 'GET') sendJson(res, 200, { ok: true });
         else if (pathname === '/api/settings' && req.method === 'GET') sendJson(res, 200, publicSettings(cfg));
         else if (pathname === '/api/story' && req.method === 'POST') await handleAi(req, res, storyRules, story);
@@ -186,7 +211,7 @@ export async function createApp(cfg, deps = {}) {
       log(`error ${err && err.name}`);
     } finally {
       // Route and status only: no addresses, no bodies, no query strings.
-      const route = pathname.startsWith('/api/') ? pathname : 'static';
+      const route = pathname.startsWith('/api/') || pathname === '/access' ? pathname : 'static';
       log(`${req.method} ${route} ${res.statusCode} ${now() - started}ms`);
     }
   }
@@ -211,7 +236,7 @@ async function main() {
   }
   const { server } = await createApp(cfg);
   server.listen(cfg.port, cfg.host, () => {
-    console.log(`Game O'Gram Creator on http://${cfg.host}:${cfg.port} (AI: ${cfg.ai.provider === 'mock' ? 'simulated demo' : 'live'})`);
+    console.log(`Game O'Gram Creator on http://${cfg.host}:${cfg.port} (AI: ${cfg.ai.provider === 'mock' ? 'simulated demo' : 'live'}; ${cfg.playtestCode ? 'private playtest, code required' : 'open to anyone'})`);
   });
 }
 

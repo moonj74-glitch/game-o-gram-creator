@@ -1,0 +1,38 @@
+# Render Blueprint for the private playtest (free plan, practice writer).
+# Render asks for PLAYTEST_CODE when the Blueprint is created; testers type
+# that code once. No AI key is used, so the AI costs nothing.
+services:
+  - type: web
+    name: game-o-gram-creator
+    runtime: node
+    plan: free
+    branch: claude/game-o-gram-creator-dec8
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "1"
+      - key: HSTS
+        value: "1"
+      - key: AI_PROVIDER
+        value: mock
+      - key: MOCK_DELAY_MS
+        value: "1200"
+      # The practice writer is free, so playtest limits are generous. They go
+      # back to the defaults before a paid AI is connected.
+      - key: LIMIT_STORIES_PER_HOUR
+        value: "30"
+      - key: LIMIT_STORIES_PER_DAY
+        value: "100"
+      - key: LIMIT_REWRITES_PER_DAY
+        value: "300"
+      - key: LIMIT_REQUESTS_PER_MINUTE
+        value: "30"
+      - key: PLAYTEST_CODE
+        sync: false
