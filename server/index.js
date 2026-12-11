@@ -4,6 +4,7 @@
 //   GET  /api/settings  non-secret settings for the browser
 //   POST /api/story     { details } -> { story }
 //   POST /api/scene     { details, title, scene, style } -> { scene }
+//   GET  /api/proxy-check  how the server sees this visitor behind a proxy (no addresses shown)
 //   everything else     static files from public/
 //
 // The server keeps no visitor content: it doesn't log bodies or addresses,
@@ -19,6 +20,7 @@ import { createRateLimiter, createClientKeyer, HOUR, DAY } from './limits/rate-l
 import { createBudget } from './limits/budget.js';
 import { createProvider, createAiService, AiError } from './ai/adapter.js';
 import { createAccessGate, readFormBody } from './access.js';
+import { proxyReport } from './proxy-check.js';
 import { securityHeaders, sendJson, sendError, readJsonBody, clientAddress } from './http-util.js';
 import { validateDetails, normalizeScene, cleanText, REWRITE_STYLES, LIMITS } from '../public/lib/rules.js';
 
@@ -58,6 +60,7 @@ export async function createApp(cfg, deps = {}) {
   const publicDir = deps.publicDir || PUBLIC_DIR;
   const gate = createAccessGate({ code: cfg.playtestCode, secureCookie: cfg.hsts });
   const accessRules = [{ name: 'access', windowMs: 15 * 60 * 1000, max: 5 }];
+  const checkRules = [{ name: 'proxy-check', windowMs: 60 * 1000, max: 20 }];
 
   const storyRules = [
     { name: 'burst', windowMs: 60 * 1000, max: cfg.limits.burstPerMinute },
@@ -198,6 +201,11 @@ export async function createApp(cfg, deps = {}) {
       else if (pathname.startsWith('/api/')) {
         if (pathname === '/api/health' && req.method === 'GET') sendJson(res, 200, { ok: true });
         else if (pathname === '/api/settings' && req.method === 'GET') sendJson(res, 200, publicSettings(cfg));
+        else if (pathname === '/api/proxy-check' && req.method === 'GET') {
+          const taken = limiter.take(keyer(clientAddress(req, cfg.trustProxy, cfg.proxyHops)), checkRules);
+          if (!taken.ok) sendError(res, 429, 'rate_limited', 'Too many checks. Try again in a minute.', { 'Retry-After': String(taken.retryAfterSec) });
+          else sendJson(res, 200, proxyReport(req, { trustProxy: cfg.trustProxy, hops: cfg.proxyHops }, keyer));
+        }
         else if (pathname === '/api/story' && req.method === 'POST') await handleAi(req, res, storyRules, story);
         else if (pathname === '/api/scene' && req.method === 'POST') await handleAi(req, res, sceneRules, scene);
         else sendError(res, 404, 'not_found', 'Not found.');
