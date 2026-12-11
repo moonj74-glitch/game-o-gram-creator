@@ -2,6 +2,25 @@
 
 Newest first. Each entry: who, when, branch and commit, what changed, tests, next.
 
+## 2026-12-11, Claude (cloud), branch `claude/game-o-gram-creator-dec10`
+
+- **From:** Jason, Dec 11: "we're gonna build these programs" while he was away.
+  Branch made from `dec8` at `938e099`. Code commit `c04ec32`.
+- **Built:** hardening for the GOG PROMPT v1 questions: IPv6 /64 rate-limit
+  grouping and request-exact refunds; byte-safe spending reservation and
+  restart-safe ledger; no-network CSP inside the downloaded file; removal of
+  hidden format characters and look-alike brackets, wider address refusal;
+  `/api/proxy-check` for the X-Forwarded-For check; error/field accessibility.
+- **Tests:** `npm test`, Node 22.23.5: 107 run, 101 pass, 0 fail, 6 skipped
+  (jsdom walk-through; no packages installed in this run). 24 new tests.
+  No real browser, phone, screen reader or live AI tested.
+- **Not done, on purpose:** Turnstile (needs a Cloudflare account and the
+  owner's go-ahead), terms page (needs owner's contact and age decision),
+  default limits for paid AI, any key, account, host, deploy or merge.
+  `render.yaml` left pointing at `dec8`.
+- **Next:** GPT reviews (GOG PROMPT v2 in `REVIEW-FOR-GPT.md`); Jason picks the
+  playtest branch and creates the Render service.
+
 ## 2026-12-08 (later), Claude (cloud), branch `claude/game-o-gram-creator-dec8`
 
 - **Jason approved** the plan in GOG PLAN v1: free practice-writer playtest

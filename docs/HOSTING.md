@@ -102,6 +102,26 @@ To put it online, the owner (account holders only) does this once:
 Deploys are manual (`autoDeploy: false`), so later pushes don't reach testers
 until someone presses Deploy.
 
+`render.yaml` still names the branch `claude/game-o-gram-creator-dec8`. The
+Dec 11 hardening is on `claude/game-o-gram-creator-dec10`; which branch the
+playtest runs is the owner's choice (pick it in step 2, or change `branch:`).
+
+### Checking the proxy address (before any paid AI)
+
+Once the playtest is up, open `/api/proxy-check` on the playtest address
+(after entering the code). It shows no addresses, only kinds and a short tag:
+
+1. On a laptop, the verdict should start "Looks right" and `usedKind` should be
+   `public`. If it says the entry used is `private`, set `TRUST_PROXY_HOPS=2`
+   and check again.
+2. On a phone using mobile data (Wi-Fi off), the `visitorTag` should differ
+   from the laptop's. Same tag on both means every visitor shares one limit.
+3. From a terminal: `curl -H "X-Forwarded-For: 1.2.3.4" -b "gog_pass=..." https://ADDRESS/api/proxy-check`
+   should show the same tag as the same computer without the header.
+   (Optional; steps 1 and 2 are the important ones.)
+
+The tag changes every day, so compare devices on the same day.
+
 ## Suggested path
 
 1. **Private playtest, $0 AI:** run the simulated writer on a host for a

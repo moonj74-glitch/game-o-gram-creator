@@ -49,6 +49,7 @@ Try failure modes on purpose with `MOCK_MODE=fail`, `flaky`, `slow`,
   - `ai/anthropic.js` live provider, locked off until approved
   - `limits/` rate limits and spending cap
   - `prompt.js` fixed instructions and output schema
+  - `proxy-check.js` `/api/proxy-check`, a no-address check of the proxy setup
 - `docs/` hosting and cost, privacy, security
 
 See `CURRENT_WORK.md` for what's done and what's next.

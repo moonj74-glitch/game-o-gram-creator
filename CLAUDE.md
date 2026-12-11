@@ -15,3 +15,10 @@
 - Run `npm test` before every push. Report pass, fail, skipped and untested
   honestly, with the commit and command.
 - Never merge to main or deploy from a Claude branch without the owner's go-ahead.
+- Current Claude branch: `claude/game-o-gram-creator-dec10` (Dec 11, 2026),
+  built on `dec8`. `render.yaml` still names `dec8`; which branch the
+  playtest runs is the owner's call.
+- `npm test` runs without jsdom (the walk-through skips). Don't install
+  packages to run it unless the owner has approved that.
+- `/api/proxy-check` must never show or log an address; keep it behind the
+  playtest code.

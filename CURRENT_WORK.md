@@ -1,7 +1,7 @@
 # Current work
 
-**Branch:** `claude/game-o-gram-creator-dec8` (not merged, not deployed)
-**Build:** 0.1.0, code at commit `0a7cba2`
+**Branch:** `claude/game-o-gram-creator-dec10` (from `dec8` at `938e099`; not merged, not deployed)
+**Build:** 0.1.0, code at commit `c04ec32` (Dec 11, 2026)
 **Owner decision (Dec 8):** approved a free practice-writer playtest first, then
 Claude Haiku 5.5 capped at $1 a day and $10 a month. Hosting: Render free plan
 for the playtest (`render.yaml`). Waiting on the owner to create the Render
@@ -36,6 +36,33 @@ service (accounts are his to open).
 - The proxy address is now taken from the right of X-Forwarded-For.
 - 9 more tests: 83 of 83 pass with jsdom.
 
+## Hardening (Dec 11, 2026), branch `claude/game-o-gram-creator-dec10`
+
+Claude worked through the questions in GOG PROMPT v1 (`REVIEW-FOR-GPT.md`)
+while GPT's review is pending, and the "check the proxy address" step.
+
+- Rate limits: IPv6 counted by /64 network, IPv4-mapped IPv6 as IPv4, so a
+  visitor can't reset limits by changing the end of their address. Refunds
+  give back only the failed request's own hit.
+- Spending cap: input reserved by UTF-8 byte count (a true upper bound, also
+  for emoji and non-English text); money reserved for running calls is
+  written to the ledger first and counted as spent after a crash or restart.
+- Downloaded story: its own no-network Content-Security-Policy and
+  no-referrer, placed before any script or style.
+- Prompt injection: invisible format characters (including hidden "tag"
+  characters) and look-alike angle brackets removed; IP addresses and more
+  web-address endings refused.
+- `GET /api/proxy-check` (behind the playtest code, 20 a minute): says which
+  forwarded entry the limits use and what kind it is, with a short rotating
+  tag, never an address. Steps in `docs/HOSTING.md`.
+- Accessibility: errors tied to their fields with `aria-describedby`, invalid
+  fields marked `aria-invalid`, focus goes to the first memory when the
+  memories have the error. Browser-free checks of the page's HTML.
+
+Tests at `c04ec32`: `npm test` (Node 22.23.5, Linux cloud container, no jsdom):
+107 run, 101 pass, 0 fail, 6 skipped (the jsdom walk-through; jsdom wasn't
+installed because this run installs no packages). Not run in a real browser.
+
 ## Tests at 0a7cba2
 
 Command: `JSDOM_DIR=<folder with jsdom 31.0.1> node --test "tests/*.test.js"` on
@@ -63,9 +90,11 @@ privacy scan, and a full jsdom walk-through of the page.
 
 ## Next
 
+0. GPT reviews the Dec 11 hardening (GOG PROMPT v2 in `REVIEW-FOR-GPT.md`).
+   Owner chooses which branch the playtest runs (`render.yaml` still says `dec8`).
 1. Owner creates the Render service from `render.yaml` (steps in `docs/HOSTING.md`).
-2. Check the playtest site works on a laptop and a phone, and check which
-   X-Forwarded-For entry Render adds.
+2. Check the playtest site works on a laptop and a phone, and open
+   `/api/proxy-check` on both (needs the `dec10` code; steps in `docs/HOSTING.md`).
 3. After the playtest: Turnstile, default limits, the owner creates the AI
    key and sets the provider console limit, then Haiku 5.5 goes live with
    the $1 a day and $10 a month caps.

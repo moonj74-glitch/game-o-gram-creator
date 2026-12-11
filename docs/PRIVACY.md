@@ -18,7 +18,10 @@ numbers, links or private information, and refuses web addresses.
   IP addresses.
 - **Rate limits** use a one-way hash of the visitor's IP address with a secret
   that lives only in memory and changes every day. Hashes are forgotten
-  within a day.
+  within a day. For IPv6, only the network part (the first half) is hashed.
+- **The proxy check** (`/api/proxy-check`, behind the playtest code) shows the
+  visitor only kinds of address (public, private) and a six-character piece
+  of their own rotating hash. It never shows or logs an address.
 - **Spending ledger** holds dollar totals and a call count only.
 - **The downloaded story** is a single file that plays offline and makes no
   network requests.

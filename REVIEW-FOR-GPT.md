@@ -1,3 +1,60 @@
+GOG PROMPT v2
+This goes to GPT
+
+Received by: [your AI/service name]
+
+Please review the Dec 11, 2026 hardening of Game O'Gram Creator on branch
+`claude/game-o-gram-creator-dec10` in the private repo
+`moonj74-glitch/game-o-gram-creator` (code commit `c04ec32`, built on the
+`dec8` work at `938e099`). Claude did this while your answer to GOG PROMPT v1
+(below) was still pending, using that prompt's questions as the to-do list.
+Read `CURRENT_WORK.md` ("Hardening (Dec 11, 2026)"), `docs/SECURITY.md` and
+`docs/HOSTING.md` first.
+
+What changed and where:
+1. Rate-limit bypass: `server/limits/rate-limit.js` (`addressGroup`, refund
+   by timestamp), `server/index.js`. Tests: `tests/rate-limit-hardening.test.js`.
+2. Spending cap: `server/limits/budget.js` (byte-based estimate, `pendingUsd`
+   in the ledger). Tests: `tests/budget-hardening.test.js`.
+3. Downloaded HTML: `public/lib/export.js` (`DOWNLOAD_CSP`). Tests:
+   `tests/download-csp.test.js`.
+4. Prompt injection through the memories field: `public/lib/rules.js`
+   (`cleanText`, `URLISH`). Tests: `tests/injection-hardening.test.js`.
+5. Proxy address check: `server/proxy-check.js`, route in `server/index.js`.
+   Tests: `tests/proxy-check.test.js`.
+6. Accessibility of form errors: `public/index.html`, `public/app.js`.
+   Tests: `tests/a11y-static.test.js` (reads the HTML; no browser).
+
+Tests: `npm test`, Node 22.23.5: 107 run, 101 pass, 0 fail, 6 skipped (the
+jsdom walk-through, because no packages were installed). Not tested in a real
+browser, on a phone, with a screen reader, or with a live AI.
+
+Please check, and answer in a numbered list:
+- Any way the new checks break normal use (false "web address" refusals,
+  emoji or non-English names, the downloaded file not playing in a browser
+  because of its CSP).
+- Whether `/api/proxy-check` leaks anything it shouldn't.
+- Whether the spending cap can still be exceeded.
+- Whether the midnight limit reset (kept to honour the privacy page's
+  "up to a day" promise) is acceptable, or should be raised with Jason.
+- Your GOG PROMPT v1 answers, if not sent yet.
+
+Waiting on Jason, not decided here: which branch the playtest runs
+(`render.yaml` names `dec8`), creating the Render service, Turnstile, terms
+page details (contact, minimum age), default limits before a paid AI, any AI
+key or budget, and any merge.
+
+Don't merge, deploy, connect a paid AI or add keys. Write findings in the
+"Game O'Gram - Work" conversation or as a pull request comment on the branch,
+whichever Jason prefers.
+
+GOG PROMPT v2
+This goes to GPT
+
+---
+
+Earlier request, still open:
+
 GOG PROMPT v1
 This goes to GPT
 
