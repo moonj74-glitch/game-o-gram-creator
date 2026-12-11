@@ -170,9 +170,18 @@ function renderDetails() {
 function showDetailErrors() {
   const v = validateDetails(draft.details);
   ['recipientName', 'fromName', 'relationship', 'moments', 'extra', 'links'].forEach((k) => { $('err-' + k).textContent = v.errors[k] || ''; });
+  ['recipientName', 'fromName', 'relationship', 'extra'].forEach((k) => {
+    if (v.errors[k]) $('f-' + k).setAttribute('aria-invalid', 'true'); else $('f-' + k).removeAttribute('aria-invalid');
+  });
   if (!v.ok) {
     const first = ['recipientName', 'fromName', 'relationship', 'extra'].find((k) => v.errors[k]);
     if (first) $('f-' + first).focus();
+    else if (v.errors.moments || v.errors.links) {
+      // The memories have no single box of their own; move to the first one
+      // so a screen reader reads the group's error with it.
+      const firstMemory = $('moments').querySelector('input');
+      if (firstMemory) firstMemory.focus();
+    }
   }
   return v.ok;
 }

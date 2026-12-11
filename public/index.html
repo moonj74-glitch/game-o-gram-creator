@@ -39,7 +39,7 @@
 
     <section data-step="occasion" aria-labelledby="h-occasion">
       <h2 id="h-occasion" tabindex="-1">What's the occasion?</h2>
-      <fieldset>
+      <fieldset aria-describedby="err-occasion">
         <legend class="sr-only">Occasion</legend>
         <div class="grid" id="occasions"></div>
       </fieldset>
@@ -56,19 +56,19 @@
     <section data-step="details" aria-labelledby="h-details" hidden>
       <h2 id="h-details" tabindex="-1">Tell us about them</h2>
       <p class="hint">Use a first name or a nickname. Please don't include addresses, phone numbers, web links or private information.</p>
-      <label>Who is it for? <input id="f-recipientName" autocomplete="off" maxlength="40"></label>
+      <label>Who is it for? <input id="f-recipientName" aria-describedby="err-recipientName" autocomplete="off" maxlength="40"></label>
       <p class="field-error" id="err-recipientName"></p>
-      <label>Who is it from? (optional) <input id="f-fromName" autocomplete="off" maxlength="40"></label>
+      <label>Who is it from? (optional) <input id="f-fromName" aria-describedby="err-fromName" autocomplete="off" maxlength="40"></label>
       <p class="field-error" id="err-fromName"></p>
-      <label>How do you know them? (optional) <input id="f-relationship" autocomplete="off" maxlength="60" placeholder="best friend, coworker, grandpa"></label>
+      <label>How do you know them? (optional) <input id="f-relationship" aria-describedby="err-relationship" autocomplete="off" maxlength="60" placeholder="best friend, coworker, grandpa"></label>
       <p class="field-error" id="err-relationship"></p>
-      <fieldset>
+      <fieldset aria-describedby="err-moments err-links">
         <legend>Memories, inside jokes or fun facts (1 to 5)</legend>
         <ol id="moments" class="moments"></ol>
         <button type="button" id="add-moment">Add another</button>
       </fieldset>
       <p class="field-error" id="err-moments"></p>
-      <label>Anything else? (optional) <textarea id="f-extra" maxlength="300" rows="2"></textarea></label>
+      <label>Anything else? (optional) <textarea id="f-extra" aria-describedby="err-extra" maxlength="300" rows="2"></textarea></label>
       <p class="field-error" id="err-extra"></p>
       <label>How many scenes?
         <select id="f-sceneCount"></select>
@@ -104,7 +104,7 @@
       <label>Title <input id="e-title" maxlength="80"></label>
       <ol id="scenes" class="scenes"></ol>
       <button type="button" id="add-scene">Add a scene</button>
-      <fieldset>
+      <fieldset aria-describedby="err-edit">
         <legend>The big finish</legend>
         <label>Button label <input id="e-button" maxlength="40"></label>
         <label>Closing message <textarea id="e-message" maxlength="400" rows="3"></textarea></label>
