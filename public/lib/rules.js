@@ -59,19 +59,34 @@ export const LIMITS = {
 
 const ids = (list) => list.map((x) => x.id);
 
+// Look-alikes of < and > (full-width, small, angle quotes, math brackets)
+// that a model might read as the end of the <details> fence.
+const BRACKETS = /[<>\uFF1C\uFF1E\uFE64\uFE65\u2039\u203A\u2329\u232A\u27E8\u27E9\u3008\u3009\u276C\u276D\u2770\u2771]/g;
+
 // Remove control characters and angle brackets, collapse whitespace.
+// Invisible format characters (Unicode category Cf) are dropped: they include
+// direction overrides and the "tag" characters that can hide instructions a
+// person can't see but a model can read.
 export function cleanText(value, max) {
   if (typeof value !== 'string') return '';
   let s = value.normalize('NFC');
   // eslint-disable-next-line no-control-regex
-  s = s.replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, ' ');
-  s = s.replace(/[<>]/g, '');
+  s = s.replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\u2028\u2029]/g, ' ');
+  s = s.replace(/\p{Cf}/gu, '');
+  s = s.replace(BRACKETS, '');
   s = s.replace(/\s+/g, ' ').trim();
   if (max && s.length > max) s = s.slice(0, max).trim();
   return s;
 }
 
-const URLISH = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|ly|co|app|xyz)\b)/i;
+// Web and IP addresses. The list covers the endings people actually type;
+// it's a courtesy check (everything is shown as plain text anyway), not a wall.
+const URLISH = new RegExp([
+  'https?:\\/\\/',
+  'www\\.',
+  '\\b[a-z0-9-]+\\.(?:com|net|org|io|ly|co|app|xyz|info|biz|me|us|uk|ca|de|dev|site|online|shop|store|tv|gg|ai|link|click|top|club|live|page|gl|to)\\b',
+  '\\b\\d{1,3}(?:\\.\\d{1,3}){3}\\b'
+].join('|'), 'i');
 
 // Validate the "details" a visitor typed. Returns { ok, value, errors }.
 // value is a cleaned copy holding only known fields.
