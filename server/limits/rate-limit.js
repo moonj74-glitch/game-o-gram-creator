@@ -1,4 +1,38 @@
 import { createHmac, randomBytes } from 'node:crypto';
+import { isIP } from 'node:net';
+
+// Groups addresses the way one visitor holds them before hashing.
+// - IPv4-mapped IPv6 (::ffff:203.0.113.9) becomes plain IPv4.
+// - IPv6 is cut to its /64 network: a home or phone connection usually gets a
+//   whole /64, so counting single IPv6 addresses would let one visitor dodge
+//   the limits by changing the last part of their address.
+export function addressGroup(ip) {
+  let a = String(ip || '').trim();
+  if (a.startsWith('[') && a.endsWith(']')) a = a.slice(1, -1);
+  const zone = a.indexOf('%');
+  if (zone >= 0) a = a.slice(0, zone);
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(a);
+  if (mapped && isIP(mapped[1]) === 4) return mapped[1];
+  const kind = isIP(a);
+  if (kind === 4) return a;
+  if (kind !== 6) return a || 'unknown';
+  return expandIpv6(a).slice(0, 4).join(':') + '::/64';
+}
+
+function expandIpv6(a) {
+  let s = a.toLowerCase();
+  // An embedded IPv4 tail (::1.2.3.4) becomes two hex groups.
+  const v4 = /(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
+  if (v4) {
+    const n = v4.slice(1).map(Number);
+    s = s.slice(0, v4.index) + ((n[0] << 8) | n[1]).toString(16) + ':' + ((n[2] << 8) | n[3]).toString(16);
+  }
+  const [head, tail] = s.includes('::') ? s.split('::') : [s, null];
+  const h = head ? head.split(':') : [];
+  const t = tail ? tail.split(':') : [];
+  const fill = tail === null ? [] : new Array(8 - h.length - t.length).fill('0');
+  return [...h, ...fill, ...t].map((g) => (parseInt(g, 16) || 0).toString(16));
+}
 
 // Turns an IP address into an opaque key. The secret rotates every UTC day and
 // lives only in memory, so keys can't be linked across days or reversed into
@@ -12,7 +46,7 @@ export function createClientKeyer(now = () => Date.now()) {
       day = d;
       secret = randomBytes(32);
     }
-    return createHmac('sha256', secret).update(String(ip || 'unknown')).digest('base64url').slice(0, 22);
+    return createHmac('sha256', secret).update(addressGroup(ip)).digest('base64url').slice(0, 22);
   };
 }
 
@@ -42,14 +76,19 @@ export function createRateLimiter(now = () => Date.now()) {
       list.push(t);
       hits.set(id, list);
     }
-    return { ok: true };
+    return { ok: true, at: t };
   }
 
-  // Give back a hit (used when the AI call failed through no fault of the visitor).
-  function refund(key, ruleNames) {
+  // Give back a hit (used when the AI call failed through no fault of the
+  // visitor). With `at` (from take), the hit made at that moment is removed,
+  // so a refund for one request can't erase a later request's hit.
+  function refund(key, ruleNames, at) {
     for (const name of ruleNames) {
       const list = hits.get(`${name}:${key}`);
-      if (list && list.length) list.pop();
+      if (!list || !list.length) continue;
+      if (at === undefined) { list.pop(); continue; }
+      const i = list.lastIndexOf(at);
+      if (i >= 0) list.splice(i, 1);
     }
   }
 

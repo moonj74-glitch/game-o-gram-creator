@@ -98,17 +98,17 @@ export async function createApp(cfg, deps = {}) {
     try {
       const out = await work(body);
       if (out && out.invalid) {
-        limiter.refund(key, rules.map((r) => r.name));
+        limiter.refund(key, rules.map((r) => r.name), taken.at);
         return sendJson(res, 400, { error: { code: 'invalid', message: 'Some details need fixing.', fields: out.invalid } });
       }
       return sendJson(res, 200, out);
     } catch (err) {
       if (!(err instanceof AiError)) {
-        limiter.refund(key, rules.map((r) => r.name));
+        limiter.refund(key, rules.map((r) => r.name), taken.at);
         log(`error ${err && err.name}`);
         return sendError(res, 500, 'server_error', 'Something went wrong on our side.');
       }
-      if (!err.charged) limiter.refund(key, rules.map((r) => r.name));
+      if (!err.charged) limiter.refund(key, rules.map((r) => r.name), taken.at);
       const [status, message] = ERROR_STATUS[err.code] || [502, 'The story writer had a problem.'];
       const headers = err.code === 'busy' ? { 'Retry-After': '10' } : {};
       return sendError(res, status, err.code, message, headers);
@@ -143,7 +143,7 @@ export async function createApp(cfg, deps = {}) {
     const taken = limiter.take(key, accessRules);
     if (!taken.ok) return back('/access.html?wait=1');
     if (!gate.codeMatches(form.get('code'))) return back('/access.html?wrong=1');
-    limiter.refund(key, ['access']);
+    limiter.refund(key, ['access'], taken.at);
     return back('/', { 'Set-Cookie': gate.passCookie() });
   }
 
