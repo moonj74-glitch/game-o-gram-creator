@@ -8,9 +8,15 @@ import { dirname } from 'node:path';
 // cap, the call is refused. After the call we settle to the real usage the
 // provider reported. The ledger holds totals and dates only: no visitor data.
 
+// Upper bound on the input tokens a prompt can use. Tokenizers spend at least
+// one byte of UTF-8 per token, so the byte count can't be beaten, even for
+// emoji or non-English text (where the old 3-characters-a-token guess fell
+// short). The extra covers the provider's own framing around the messages
+// and the output format. Real usage is settled after each call, so this only
+// decides how much is held back while a call runs.
+export const FRAMING_TOKENS = 300;
 export function estimateTokens(text) {
-  // Conservative: about 3 characters per token for English prose, rounded up.
-  return Math.ceil(String(text || '').length / 3) + 16;
+  return Buffer.byteLength(String(text || ''), 'utf8') + FRAMING_TOKENS;
 }
 
 export function costUsd(inputTokens, outputTokens, prices) {
@@ -20,12 +26,22 @@ export function costUsd(inputTokens, outputTokens, prices) {
 export function createBudget({ dailyUsd, monthlyUsd, file = '', now = () => Date.now() }) {
   const empty = () => ({ day: '', month: '', dayUsd: 0, monthUsd: 0, reservedUsd: 0, calls: 0 });
   let state = empty();
+  let persistLater = false;
 
   if (file) {
     try {
       const saved = JSON.parse(readFileSync(file, 'utf8'));
       if (saved && typeof saved === 'object') {
-        state = { ...empty(), ...pick(saved), reservedUsd: 0 };
+        const loaded = pick(saved);
+        // Calls that were still running when the server stopped may have been
+        // billed. Count what they had reserved as spent, so a crash or restart
+        // can't hand that money out a second time.
+        const unsettled = loaded.pendingUsd;
+        state = { ...empty(), ...loaded, reservedUsd: 0 };
+        state.dayUsd += unsettled;
+        state.monthUsd += unsettled;
+        delete state.pendingUsd;
+        if (unsettled > 0) persistLater = true;
       }
     } catch {
       // Missing or unreadable ledger: start from zero, but never crash.
@@ -34,7 +50,7 @@ export function createBudget({ dailyUsd, monthlyUsd, file = '', now = () => Date
 
   function pick(o) {
     const out = {};
-    for (const k of ['day', 'month', 'dayUsd', 'monthUsd', 'calls']) {
+    for (const k of ['day', 'month', 'dayUsd', 'monthUsd', 'calls', 'pendingUsd']) {
       if (k === 'day' || k === 'month') out[k] = typeof o[k] === 'string' ? o[k] : '';
       else out[k] = Number.isFinite(o[k]) && o[k] >= 0 ? o[k] : 0;
     }
@@ -54,7 +70,7 @@ export function createBudget({ dailyUsd, monthlyUsd, file = '', now = () => Date
     try {
       mkdirSync(dirname(file), { recursive: true });
       const tmp = file + '.tmp';
-      writeFileSync(tmp, JSON.stringify(pick(state)));
+      writeFileSync(tmp, JSON.stringify(pick({ ...state, pendingUsd: state.reservedUsd })));
       renameSync(tmp, file);
     } catch {
       // A failed write must not take the site down; the in-memory cap still holds.
@@ -68,6 +84,7 @@ export function createBudget({ dailyUsd, monthlyUsd, file = '', now = () => Date
     if (state.dayUsd + pending > dailyUsd) return { ok: false, reason: 'daily_cap' };
     if (state.monthUsd + pending > monthlyUsd) return { ok: false, reason: 'monthly_cap' };
     state.reservedUsd += usd;
+    persist();
     return { ok: true, reservation: { usd } };
   }
 
@@ -82,6 +99,8 @@ export function createBudget({ dailyUsd, monthlyUsd, file = '', now = () => Date
     state.calls += 1;
     persist();
   }
+
+  if (persistLater) persist();
 
   function snapshot() {
     roll();
